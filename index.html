@@ -1,242 +1,89 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Помощник по химии</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Химия 8 класс — помощник</title>
 <style>
-  body { font-family: Arial, sans-serif; max-width: 760px; margin: 30px auto; padding: 0 16px; background: #f5f7fa; color: #222; }
-  h1 { font-size: 24px; }
-  h2 { font-size: 18px; margin-top: 28px; }
-  .card { background: #fff; border-radius: 10px; padding: 16px 20px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
-  input { padding: 8px; font-size: 16px; border: 1px solid #bbb; border-radius: 6px; }
-  input[type=text] { width: 100%; box-sizing: border-box; }
-  input[type=number] { width: 90px; }
-  button { padding: 8px 16px; font-size: 15px; border: none; border-radius: 6px; background: #2b6cb0; color: #fff; cursor: pointer; margin-top: 8px; }
-  button:hover { background: #2c5282; }
-  .result { margin-top: 12px; font-size: 18px; font-weight: bold; white-space: pre-wrap; }
-  .error { color: #c53030; }
-  .hint { color: #666; font-size: 13px; }
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--line:#2b3b55;--text:#edf3ff;--muted:#9aabc4;--blue:#6aa8ff;--green:#55d6a0;--red:#ff7c89}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182944 0,var(--bg) 58%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
+main{width:min(980px,100%);margin:auto;padding:28px 18px 60px}.head{margin-bottom:22px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:7px 0} .sub{color:var(--muted);margin:8px 0 0}
+.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}.tab{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 15px;border-radius:12px;cursor:pointer;font-weight:650}.tab.active{background:#24446d;color:white;border-color:#477fbd}
+.panel{display:none;background:linear-gradient(145deg,#17243a,#111b2b);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);box-shadow:0 16px 40px #0003}.panel.active{display:block}.panel h2{font-size:21px;margin:0 0 6px}.desc{color:var(--muted);margin:0 0 18px;font-size:14px}
+label{display:block;font-size:13px;color:var(--muted);font-weight:650;margin:12px 0 6px}input,select{width:100%;background:#0b1423;border:1px solid #344760;border-radius:11px;padding:12px 13px;color:var(--text);font:inherit;outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #6aa8ff22}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}button.primary,button.secondary{border:0;border-radius:11px;padding:11px 17px;font:inherit;font-weight:750;cursor:pointer}.primary{background:linear-gradient(135deg,#3988e8,#2864b5);color:white}.secondary{background:#26364d;color:#dce9ff;border:1px solid var(--line)!important}.result{margin-top:17px;padding:15px;border:1px solid #35516e;background:#0c1929;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:48px}.result:empty{display:none}.good{color:var(--green)}.bad{color:var(--red)}.formula{font-size:25px;font-weight:800;letter-spacing:.02em}.step{color:#d3e2f6;margin-top:8px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.chip{padding:5px 9px;border-radius:8px;background:#233751;color:#d9e8ff;font-size:13px}.hint{font-size:13px;color:var(--muted);margin-top:9px}.examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.example{font-size:12px;background:#24354c;color:#c9dcf5;border:1px solid var(--line);border-radius:8px;padding:6px 9px;cursor:pointer}
+footer{color:#7588a3;font-size:12px;text-align:center;margin-top:20px}
+@media(max-width:620px){main{padding:22px 12px 40px}.grid{grid-template-columns:1fr}.tab{padding:9px 12px}.panel{border-radius:14px}}
 </style>
 </head>
-<body>
-<h1>Помощник по химии</h1>
-
-<div class="card">
-  <h2 style="margin-top:0">1. Подбор коэффициентов</h2>
-  <input type="text" id="eq" placeholder="Например: Fe + HCl = FeCl2 + H2   или   C3H8 + O2 -> CO2 + H2O">
-  <div class="hint">Стрелка: <code>-&gt;</code>, <code>=</code> или <code>→</code>. Реагенты через <code>+</code> слева, продукты справа.</div>
-  <button onclick="balance()">Уравнять</button>
-  <div id="balanceOut" class="result"></div>
-</div>
-
-<div class="card">
-  <h2 style="margin-top:0">2. Молярная масса</h2>
-  <input type="text" id="formula" placeholder="Например: Ca(OH)2 или CuSO4·5H2O">
-  <button onclick="molar()">Посчитать</button>
-  <div id="molarOut" class="result"></div>
-</div>
-
-<div class="card">
-  <h2 style="margin-top:0">3. Задача по уравнению (масса → масса)</h2>
-  <div class="hint">Сначала уравняйте реакцию в пункте 1. Номера веществ считаются слева направо, начиная с 1 (реагенты и продукты вместе).</div>
-  <div class="row">
-    Дано: масса (г) <input type="number" id="mass" value="10" step="any">
-    вещество №<input type="number" id="from" value="1" min="1">
-  </div>
-  <div class="row">
-    Найти массу вещества №<input type="number" id="to" value="2" min="1">
-  </div>
-  <button onclick="stoich()">Решить</button>
-  <div id="stoichOut" class="result"></div>
-</div>
-
+<body><main>
+<header class="head"><div class="eyebrow">Учебный инструмент · 8 класс</div><h1>Помощник по химии</h1><p class="sub">Формулы по валентностям, определение веществ и разбор уравнений реакций.</p></header>
+<nav class="tabs">
+<button class="tab active" data-tab="formula">Формула по валентностям</button>
+<button class="tab" data-tab="identify">Определить вещество</button>
+<button class="tab" data-tab="valence">Валентности</button>
+<button class="tab" data-tab="reaction">Уравнения реакций</button>
+<button class="tab" data-tab="mass">Молярная масса</button>
+</nav>
+<section class="panel active" id="formula">
+<h2>1. Составить формулу вещества</h2><p class="desc">Введи символы элементов и их валентности. Индексы будут найдены автоматически.</p>
+<div class="grid"><div><label>Первый элемент</label><input id="el1" placeholder="Например, Al" value="Al"></div><div><label>Валентность первого элемента</label><select id="v1"><option> I</option><option>II</option><option selected>III</option><option>IV</option><option>V</option><option>VI</option><option>VII</option></select></div><div><label>Второй элемент</label><input id="el2" placeholder="Например, O" value="O"></div><div><label>Валентность второго элемента</label><select id="v2"><option>I</option><option selected>II</option><option>III</option><option>IV</option><option>V</option><option>VI</option><option>VII</option></select></div></div>
+<div class="actions"><button class="primary" onclick="makeFormula()">Составить формулу</button></div><div id="formulaOut" class="result"></div>
+<div class="examples"><button class="example" onclick="setFormula('Na',1,'Cl',1)">Na + Cl</button><button class="example" onclick="setFormula('Ca',2,'O',2)">Ca + O</button><button class="example" onclick="setFormula('Al',3,'O',2)">Al + O</button><button class="example" onclick="setFormula('Mg',2,'Cl',1)">Mg + Cl</button></div>
+</section>
+<section class="panel" id="identify">
+<h2>2. Определить вещество</h2><p class="desc">Можно написать формулу, русское название или распространённое название вещества.</p>
+<label>Формула или название</label><input id="substance" placeholder="Например: NaCl, хлорид натрия, поваренная соль, оксид меди">
+<div class="actions"><button class="primary" onclick="identify()">Определить</button></div><div id="identifyOut" class="result"></div>
+<div class="examples"><button class="example" onclick="put('NaCl')">NaCl</button><button class="example" onclick="put('поваренная соль')">Поваренная соль</button><button class="example" onclick="put('CuO')">CuO</button><button class="example" onclick="put('гашёная известь')">Гашёная известь</button><button class="example" onclick="put('H₂SO₄')">H₂SO₄</button></div>
+</section>
+<section class="panel" id="valence">
+<h2>3. Найти валентности элементов</h2><p class="desc">Введи формулу бинарного соединения или вещества из программы 8 класса.</p>
+<label>Формула вещества</label><input id="valenceInput" placeholder="Например: FeCl3, CuO, SO3, Na2O">
+<div class="actions"><button class="primary" onclick="showValences()">Определить валентности</button></div><div id="valenceOut" class="result"></div>
+<div class="hint">Для соединений с переменной валентностью расчёт учитывает известные валентности кислорода, водорода и галогенов. Если возможны разные варианты, это будет отмечено.</div>
+</section>
+<section class="panel" id="reaction">
+<h2>4. Уравнять реакцию</h2><p class="desc">Введи реагенты и продукты. Коэффициенты будут подобраны методом сохранения числа атомов.</p>
+<label>Уравнение реакции</label><input id="equation" placeholder="Например: Al + O2 = Al2O3">
+<div class="actions"><button class="primary" onclick="balance()">Уравнять и проверить</button></div><div id="reactionOut" class="result"></div>
+<div class="examples"><button class="example" onclick="eq('H2 + O2 = H2O')">H₂ + O₂ → H₂O</button><button class="example" onclick="eq('Al + O2 = Al2O3')">Al + O₂ → Al₂O₃</button><button class="example" onclick="eq('NaOH + HCl = NaCl + H2O')">Нейтрализация</button><button class="example" onclick="eq('Fe + Cl2 = FeCl3')">Fe + Cl₂ → FeCl₃</button></div>
+</section>
+<section class="panel" id="mass">
+<h2>5. Молярная масса</h2><p class="desc">Расчёт молярной массы по химической формуле.</p>
+<label>Формула</label><input id="massInput" placeholder="Например: Ca(OH)2">
+<div class="actions"><button class="primary" onclick="calcMass()">Посчитать</button></div><div id="massOut" class="result"></div>
+</section>
+<footer>Материал рассчитан на базовую программу 8 класса. Результаты сопровождаются пояснениями для проверки решения.</footer>
+</main>
 <script>
-// ---------- Дроби для точной арифметики ----------
-function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a; }
-class Fr {
-  constructor(n, d = 1) {
-    if (d < 0) { n = -n; d = -d; }
-    const g = gcd(n, d) || 1;
-    this.n = n / g; this.d = d / g;
-  }
-  add(o) { return new Fr(this.n * o.d + o.n * this.d, this.d * o.d); }
-  sub(o) { return new Fr(this.n * o.d - o.n * this.d, this.d * o.d); }
-  mul(o) { return new Fr(this.n * o.n, this.d * o.d); }
-  div(o) { return new Fr(this.n * o.d, this.d * o.n); }
-  isZero() { return this.n === 0; }
-}
-
-// ---------- Разбор формулы ----------
-function parseFormula(f) {
-  f = f.replace(/^\s*\d+\s*/, "").replace(/[·.]/g, "*"); // убираем коэффициент и точку у гидратов
-  const parts = f.split("*");
-  const total = {};
-  for (let p of parts) {
-    let mult = 1;
-    const m = p.match(/^(\d+)(.*)$/);
-    if (m) { mult = parseInt(m[1]); p = m[2]; }
-    const counts = parseGroup(p);
-    for (const k in counts) total[k] = (total[k] || 0) + counts[k] * mult;
-  }
-  return total;
-}
-function parseGroup(s) {
-  const stack = [{}];
-  let i = 0;
-  while (i < s.length) {
-    const ch = s[i];
-    if (ch === "(" || ch === "[") { stack.push({}); i++; }
-    else if (ch === ")" || ch === "]") {
-      i++;
-      let num = "";
-      while (i < s.length && /\d/.test(s[i])) num += s[i++];
-      const mult = num ? parseInt(num) : 1;
-      const top = stack.pop();
-      const below = stack[stack.length - 1];
-      for (const k in top) below[k] = (below[k] || 0) + top[k] * mult;
-    } else if (/[A-Z]/.test(ch)) {
-      let sym = ch; i++;
-      if (i < s.length && /[a-z]/.test(s[i])) sym += s[i++];
-      let num = "";
-      while (i < s.length && /\d/.test(s[i])) num += s[i++];
-      const top = stack[stack.length - 1];
-      top[sym] = (top[sym] || 0) + (num ? parseInt(num) : 1);
-    } else {
-      throw new Error("Неизвестный символ: " + ch);
-    }
-  }
-  return stack[0];
-}
-
-// ---------- Уравнивание (метод матрицы) ----------
-function balanceEquation(text) {
-  const arrow = text.match(/->|=|→/);
-  if (!arrow) throw new Error("Не нашёл стрелку (->, = или →)");
-  const sides = text.split(/->|=|→/);
-  const left = sides[0].split("+").map(s => s.trim()).filter(Boolean);
-  const right = sides[1].split("+").map(s => s.trim()).filter(Boolean);
-  const species = [...left, ...right];
-  const counts = species.map((s, idx) => {
-    const c = parseFormula(s);
-    const sign = idx < left.length ? 1 : -1;
-    return Object.fromEntries(Object.entries(c).map(([k, v]) => [k, v * sign]));
-  });
-  const elements = [...new Set(counts.flatMap(c => Object.keys(c)))];
-  const N = species.length;
-  // матрица: строки — элементы, столбцы — вещества
-  let m = elements.map(el => counts.map(c => new Fr(c[el] || 0)));
-  // приведение к ступенчатому виду (RREF)
-  const pivots = [];
-  let row = 0;
-  for (let col = 0; col < N && row < m.length; col++) {
-    let r = row;
-    while (r < m.length && m[r][col].isZero()) r++;
-    if (r === m.length) continue;
-    [m[row], m[r]] = [m[r], m[row]];
-    const pv = m[row][col];
-    m[row] = m[row].map(x => x.div(pv));
-    for (let i = 0; i < m.length; i++) {
-      if (i !== row && !m[i][col].isZero()) {
-        const f = m[i][col];
-        m[i] = m[i].map((x, j) => x.sub(f.mul(m[row][j])));
-      }
-    }
-    pivots.push(col);
-    row++;
-  }
-  const free = [];
-  for (let c = 0; c < N; c++) if (!pivots.includes(c)) free.push(c);
-  if (free.length === 0) throw new Error("Уравнение не имеет ненулевого решения — проверьте формулы");
-  // свободная переменная = 1
-  const x = new Array(N).fill(new Fr(0));
-  x[free[0]] = new Fr(1);
-  pivots.forEach((pc, i) => { x[pc] = new Fr(0).sub(m[i][free[0]]); });
-  // приводим к целым
-  let lcm = 1;
-  for (const v of x) lcm = lcm * v.d / gcd(lcm, v.d);
-  let ints = x.map(v => v.n * (lcm / v.d));
-  let g = 0;
-  for (const v of ints) g = gcd(g, v);
-  ints = ints.map(v => v / (g || 1));
-  if (ints.some(v => v === 0)) throw new Error("Не удалось подобрать коэффициенты");
-  if (ints[0] < 0) ints = ints.map(v => -v);
-  if (ints.some(v => v < 0)) throw new Error("Не удалось подобрать коэффициенты (возможна окислительно-восстановительная реакция с ионами — проверьте ввод)");
-  return { left, right, coeffs: ints, species, molarMasses: species.map(s => molarMass(s)) };
-}
-
-function buildEquation(res) {
-  const fmt = (s, c) => (c === 1 ? "" : c) + s;
-  const l = res.left.map((s, i) => fmt(s, res.coeffs[i])).join(" + ");
-  const r = res.right.map((s, i) => fmt(s, res.coeffs[res.left.length + i])).join(" + ");
-  return l + " → " + r;
-}
-
-function balance() {
-  const out = document.getElementById("balanceOut");
-  try {
-    const res = balanceEquation(document.getElementById("eq").value);
-    let txt = "Уравнение: " + buildEquation(res) + "\n\nНумерация веществ:\n";
-    res.species.forEach((s, i) => { txt += (i + 1) + ". " + s + "  (коэф. " + res.coeffs[i] + ")\n"; });
-    out.className = "result";
-    out.textContent = txt;
-    lastBalance = res;
-  } catch (e) {
-    out.className = "result error";
-    out.textContent = "Ошибка: " + e.message;
-  }
-}
-
-// ---------- Молярная масса ----------
-const ATOMIC = { H:1.008, He:4.003, Li:6.94, Be:9.012, B:10.81, C:12.011, N:14.007, O:15.999, F:18.998, Ne:20.180,
-  Na:22.990, Mg:24.305, Al:26.982, Si:28.085, P:30.974, S:32.06, Cl:35.45, Ar:39.948, K:39.098, Ca:40.078,
-  Cr:51.996, Mn:54.938, Fe:55.845, Co:58.933, Ni:58.693, Cu:63.546, Zn:65.38, Br:79.904, Ag:107.868,
-  I:126.904, Ba:137.327, Au:196.967, Hg:200.59, Pb:207.2 };
-function molarMass(formula) {
-  const c = parseFormula(formula);
-  let mm = 0;
-  for (const el in c) {
-    if (!(el in ATOMIC)) throw new Error("Нет данных для элемента " + el);
-    mm += ATOMIC[el] * c[el];
-  }
-  return mm;
-}
-function molar() {
-  const out = document.getElementById("molarOut");
-  try {
-    const f = document.getElementById("formula").value;
-    out.className = "result";
-    out.textContent = "M(" + f + ") = " + molarMass(f).toFixed(3) + " г/моль";
-  } catch (e) {
-    out.className = "result error";
-    out.textContent = "Ошибка: " + e.message;
-  }
-}
-
-// ---------- Задача масса → масса ----------
-let lastBalance = null;
-function stoich() {
-  const out = document.getElementById("stoichOut");
-  try {
-    if (!lastBalance) lastBalance = balanceEquation(document.getElementById("eq").value);
-    const { species, coeffs, molarMasses } = lastBalance;
-    const mass = parseFloat(document.getElementById("mass").value);
-    const a = parseInt(document.getElementById("from").value) - 1;
-    const b = parseInt(document.getElementById("to").value) - 1;
-    if (!species[a] || !species[b]) throw new Error("Неверный номер вещества");
-    const n = mass / molarMasses[a];           // моль исходного вещества
-    const nB = n * coeffs[b] / coeffs[a];      // моль искомого по уравнению
-    const mB = nB * molarMasses[b];
-    out.className = "result";
-    out.textContent =
-      "n(" + species[a] + ") = " + mass + " г / " + molarMasses[a].toFixed(3) + " г/моль = " + n.toFixed(4) + " моль\n" +
-      "n(" + species[b] + ") = " + n.toFixed(4) + " × " + coeffs[b] + " / " + coeffs[a] + " = " + nB.toFixed(4) + " моль\n" +
-      "m(" + species[b] + ") = " + nB.toFixed(4) + " × " + molarMasses[b].toFixed(3) + " = " + mB.toFixed(3) + " г";
-  } catch (e) {
-    out.className = "result error";
-    out.textContent = "Ошибка: " + e.message;
-  }
-}
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')}));
+const VAL={'I':1,'II':2,'III':3,'IV':4,'V':5,'VI':6,'VII':7};
+function setFormula(a,av,b,bv){$('el1').value=a;$('v1').value=Object.keys(VAL).find(k=>VAL[k]===av);$('el2').value=b;$('v2').value=Object.keys(VAL).find(k=>VAL[k]===bv);makeFormula()}
+function put(s){$('substance').value=s;identify()}function eq(s){$('equation').value=s;balance()}
+function cleanSymbol(s){s=s.trim();if(!/^[A-Z][a-z]?$/.test(s))throw Error('Укажи символ элемента правильно: первая буква заглавная, вторая (если есть) строчная.');if(!ATOMIC[s])throw Error('Неизвестный или неподдерживаемый элемент: '+s);return s}
+function makeFormula(){try{let a=cleanSymbol($('el1').value),b=cleanSymbol($('el2').value),x=VAL[$('v1').value.trim()],y=VAL[$('v2').value.trim()];if(a===b)throw Error('Выбери два разных элемента.');let g=gcd(x,y),ia=y/g,ib=x/g;let f=a+(ia>1?ia:'')+b+(ib>1?ib:'');$('formulaOut').innerHTML='<div class="good">Полученная формула</div><div class="formula">'+subHTML(f)+'</div><div class="step">Валентности: '+a+' — '+roman(x)+', '+b+' — '+roman(y)+'. Перекрёстно переносим валентности: '+a+': '+y+', '+b+': '+x+'. Сокращаем индексы на '+g+'.</div><div class="step">Проверка: '+a+' ('+ia+' × '+x+') = '+(ia*x)+'; '+b+' ('+ib+' × '+y+') = '+(ib*y)+'. Валентности уравнены.</div>'}catch(e){showErr('formulaOut',e.message)}}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return Math.abs(a)||1}function roman(n){return ['','I','II','III','IV','V','VI','VII'][n]||n}
+function subHTML(s){return s.replace(/([0-9]+)/g,'<sub>$1</sub>')}
+const ATOMIC={H:1.008,He:4.003,Li:6.94,Be:9.012,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Ne:20.18,Na:22.99,Mg:24.305,Al:26.982,Si:28.085,P:30.974,S:32.06,Cl:35.45,Ar:39.948,K:39.098,Ca:40.078,Cr:51.996,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,Br:79.904,Ag:107.868,I:126.904,Ba:137.327,Au:196.967,Hg:200.59,Pb:207.2};
+function parseFormula(s){s=s.replace(/[₀-₉]/g,c=>'0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(c)]).replace(/\s/g,'');if(!s)throw Error('Введи формулу.');let i=0;function group(end){let out={};while(i<s.length&&s[i]!==end){if(s[i]==='('||s[i]==='['){let close=s[i++]==='('?')':']',inner=group(close);if(s[i++]!==close)throw Error('Не закрыта скобка.');let n=number();Object.keys(inner).forEach(k=>out[k]=(out[k]||0)+inner[k]*n)}else{let m=s.slice(i).match(/^([A-Z][a-z]?)(\d*)/);if(!m)throw Error('Ошибка в формуле около «'+s.slice(i)+'».');if(!ATOMIC[m[1]])throw Error('Неизвестный элемент '+m[1]+'.');i+=m[0].length;out[m[1]]=(out[m[1]]||0)+(m[2]?+m[2]:1)}}return out}function number(){let m=s.slice(i).match(/^\d+/);if(m){i+=m[0].length;return +m[0]}return 1}let result=group('');if(i!==s.length)throw Error('Проверь скобки и индексы.');return result}
+const DB={
+'NaCl':['хлорид натрия','соль','поваренная соль'], 'KCl':['хлорид калия','соль'], 'CaCO3':['карбонат кальция','соль','мел, известняк'], 'Na2CO3':['карбонат натрия','соль','сода'], 'NaHCO3':['гидрокарбонат натрия','кислая соль','пищевая сода'],
+'CuO':['оксид меди(II)','основный оксид'], 'Cu2O':['оксид меди(I)','основный оксид'], 'CaO':['оксид кальция','основный оксид','негашёная известь'], 'MgO':['оксид магния','основный оксид'], 'Na2O':['оксид натрия','основный оксид'], 'FeO':['оксид железа(II)','основный оксид'], 'Fe2O3':['оксид железа(III)','основный оксид'], 'CO2':['оксид углерода(IV)','кислотный оксид','углекислый газ'], 'SO2':['оксид серы(IV)','кислотный оксид'], 'SO3':['оксид серы(VI)','кислотный оксид'], 'SiO2':['оксид кремния(IV)','кислотный оксид'], 'Al2O3':['оксид алюминия','амфотерный оксид'], 'ZnO':['оксид цинка','амфотерный оксид'],
+'NaOH':['гидроксид натрия','основание','едкий натр'], 'KOH':['гидроксид калия','основание'], 'Ca(OH)2':['гидроксид кальция','основание','гашёная известь'], 'Cu(OH)2':['гидроксид меди(II)','нерастворимое основание'], 'Fe(OH)3':['гидроксид железа(III)','нерастворимое основание'], 'HCl':['хлороводородная кислота','кислота','соляная кислота'], 'H2SO4':['серная кислота','кислота'], 'HNO3':['азотная кислота','кислота'], 'H2CO3':['угольная кислота','кислота'], 'H3PO4':['фосфорная кислота','кислота'], 'H2S':['сероводородная кислота','кислота'], 'H2O':['вода','оксид','несолеобразующий оксид']
+};
+const NAME={};Object.entries(DB).forEach(([f,arr])=>arr.forEach(n=>NAME[n.toLowerCase()]=f));NAME['поваренная соль']='NaCl';NAME['сода']='Na2CO3';NAME['пищевая сода']='NaHCO3';NAME['мел']='CaCO3';NAME['негашеная известь']='CaO';NAME['негашёная известь']='CaO';NAME['гашеная известь']='Ca(OH)2';NAME['гашёная известь']='Ca(OH)2';
+function classify(f,c){if(DB[f])return DB[f][1]||DB[f][0];let es=Object.keys(c);if(es.length===2&&c.O){if(f==='H2O')return 'оксид (вода)';if(['Na','K','Ca','Mg','Fe','Cu'].includes(es.find(x=>x!=='O')))return 'вероятно основный оксид';if(['C','S','P','N','Si'].includes(es.find(x=>x!=='O')))return 'вероятно кислотный оксид';return 'оксид';}if(f.startsWith('H')&&c.H&&es.length>1)return 'возможная кислота';if(c.O&&es.length>1&&['Na','K','Ca','Mg','Cu','Fe'].some(x=>c[x]))return 'возможное основание или соль';if(es.length>1)return 'бинарное соединение';return 'простое вещество'}
+function identify(){try{let raw=$('substance').value.trim(),key=raw.toLowerCase().replace(/ё/g,'е');let f=NAME[key]||raw.replace(/[₀-₉]/g,c=>'0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(c)]).replace(/\s/g,'');let c=parseFormula(f),known=DB[f],name=known?known[0]:'Название не найдено в кратком справочнике';$('identifyOut').innerHTML='<div class="formula">'+subHTML(f)+'</div><div class="good"><b>'+(known?name:'Формула распознана')+'</b></div><div class="step">Класс вещества: <b>'+classify(f,c)+'</b>.</div><div class="step">Состав: '+Object.entries(c).map(([e,n])=>e+' — '+n).join('; ')+'.</div><div class="hint">'+(known?'Справочное название найдено.':'Формула разобрана, но название может отсутствовать в справочнике. Не делаем вывод о названии только по составу.')+'</div>'}catch(e){showErr('identifyOut',e.message)}}
+function valences(c){let es=Object.keys(c);if(es.length===1)return {[es[0]]:'0 (простое вещество)'};let fixed={O:2,H:1,F:1,Cl:1,Br:1,I:1};let result={},unknown=[];es.forEach(e=>{if(fixed[e])result[e]=fixed[e];else unknown.push(e)});if(unknown.length===1){let u=unknown[0],knownSum=es.filter(e=>e!==u).reduce((s,e)=>s+c[e]*result[e],0);result[u]=knownSum*c[u]===0?0:knownSum*c[u]/c[u]; // placeholder overwritten below
+let signed=0;es.filter(e=>e!==u).forEach(e=>{let ox=(['O','F','Cl','Br','I'].includes(e)?-result[e]:result[e]);signed+=c[e]*ox});let ox=-signed/c[u];result[u]=Math.abs(ox);if(!Number.isInteger(result[u]))result[u]=Number(result[u].toFixed(2));}
+else unknown.forEach(e=>{let common={Na:1,K:1,Li:1,Ag:1,Mg:2,Ca:2,Ba:2,Zn:2,Al:3};if(common[e])result[e]=common[e]});
+return result}
+function showValences(){try{let f=$('valenceInput').value.trim(),c=parseFormula(f),es=Object.keys(c),v=valences(c),html='<div class="good">Валентности в '+subHTML(f)+'</div>';es.forEach(e=>{let x=v[e];html+='<div class="step"><b>'+e+'</b>: '+(x?roman(Math.round(x))+(Number.isInteger(x)?'':' ('+x+')'):'не определяется однозначно')+' валентность'+(x?'':' — нужна дополнительная информация')+'.</div>'});if(es.length===2){let vals=es.map(e=>v[e]);if(vals.every(Boolean))html+='<div class="step">Проверка по индексам: '+es[0]+' — '+c[es[0]]+', '+es[1]+' — '+c[es[1])+'. Суммарные валентности: '+(c[es[0]]*v[es[0]])+' и '+(c[es[1]]*v[es[1]])+'.</div>'} $('valenceOut').innerHTML=html}catch(e){showErr('valenceOut',e.message)}}
+function showErr(id,msg){$(id).innerHTML='<span class="bad">Ошибка: '+msg+'</span>'}
+function calcMass(){try{let f=$('massInput').value.trim(),c=parseFormula(f),m=Object.entries(c).reduce((s,[e,n])=>s+ATOMIC[e]*n,0);$('massOut').innerHTML='<div class="formula">M('+subHTML(f)+') = '+m.toFixed(3)+' г/моль</div><div class="step">'+Object.entries(c).map(([e,n])=>e+': '+n+' × '+ATOMIC[e]).join(' + ')+' = '+m.toFixed(3)+'</div>'}catch(e){showErr('massOut',e.message)}}
+function balance(){try{let t=$('equation').value,parts=t.split(/->|→|=/);if(parts.length!==2)throw Error('Укажи одну стрелку = или →.');let left=parts[0].split('+').map(x=>x.trim()),right=parts[1].split('+').map(x=>x.trim());if([...left,...right].some(x=>!x))throw Error('Проверь вещества по обе стороны стрелки.');let all=[...left,...right],cs=all.map(parseFormula),els=[...new Set(cs.flatMap(x=>Object.keys(x)))],mat=els.map(e=>cs.map((c,i)=>new Fr((c[e]||0)*(i<left.length?1:-1))));let piv=[],row=0,N=all.length;for(let col=0;col<N&&row<mat.length;col++){let r=row;while(r<mat.length&&mat[r][col].zero())r++;if(r===mat.length)continue;[mat[row],mat[r]]=[mat[r],mat[row]];let p=mat[row][col];mat[row]=mat[row].map(x=>x.div(p));for(let i=0;i<mat.length;i++)if(i!==row&&!mat[i][col].zero()){let k=mat[i][col];mat[i]=mat[i].map((x,j)=>x.sub(k.mul(mat[row][j])))}piv.push(col);row++}let free=Array.from({length:N},(_,i)=>i).filter(i=>!piv.includes(i));if(!free.length)throw Error('Не удалось получить ненулевые коэффициенты. Проверь формулы.');let x=Array.from({length:N},()=>new Fr(0));x[free[0]]=new Fr(1);piv.forEach((p,i)=>x[p]=new Fr(0).sub(mat[i][free[0]]));let l=1;x.forEach(v=>l=l*v.d/gcd(l,v.d));let ints=x.map(v=>v.n*(l/v.d)),g=ints.reduce((a,b)=>gcd(a,b),0);ints=ints.map(v=>v/g);if(ints[0]<0)ints=ints.map(v=>-v);if(ints.some(v=>v<=0))throw Error('Для этой реакции не получилось подобрать положительные коэффициенты. Проверь введённые вещества.');let eq=(a,offset)=>a.map((s,i)=>(ints[offset+i]===1?'':ints[offset+i])+subHTML(s)).join(' + ');let result=left.map((s,i)=>(ints[i]===1?'':ints[i])+subHTML(s)).join(' + ')+' → '+right.map((s,i)=>(ints[left.length+i]===1?'':ints[left.length+i])+subHTML(s)).join(' + ');let check=els.map(e=>{let l=cs.slice(0,left.length).reduce((s,c,i)=>s+(c[e]||0)*ints[i],0),r=cs.slice(left.length).reduce((s,c,i)=>s+(c[e]||0)*ints[left.length+i],0);return e+': '+l+' = '+r+(l===r?' ✓':' ✗')});$('reactionOut').innerHTML='<div class="good">Уравнение уравнено</div><div class="formula">'+result+'</div><div class="step"><b>Проверка количества атомов:</b><br>'+check.join('<br>')+'</div><div class="hint">Коэффициенты подобраны так, чтобы число атомов каждого элемента слева и справа совпадало.</div>'}catch(e){showErr('reactionOut',e.message)}}
+class Fr{constructor(n,d=1){if(d<0){n=-n;d=-d}let g=gcd(Math.abs(n),Math.abs(d));this.n=n/g;this.d=d/g}add(o){return new Fr(this.n*o.d+o.n*this.d,this.d*o.d)}sub(o){return new Fr(this.n*o.d-o.n*this.d,this.d*o.d)}mul(o){return new Fr(this.n*o.n,this.d*o.d)}div(o){return new Fr(this.n*o.d,this.d*o.n)}zero(){return this.n===0}}
+</script></body></html>
